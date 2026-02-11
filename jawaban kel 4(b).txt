@@ -1,0 +1,91 @@
+Setting environment for using XAMPP for Windows.
+USER@DESKTOP-4195324 c:\xampp
+# mysql -u root
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 11
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> create database jualan;
+Query OK, 1 row affected (0.010 sec)
+
+MariaDB [(none)]> use jualan;
+Database changed
+MariaDB [jualan]> create table produk(
+    -> id_produk varchar(3) primary key,
+    -> nama_produk varchar(15));
+Query OK, 0 rows affected (0.038 sec)
+MariaDB [jualan]> insert into produk
+    -> (id_produk,nama_produk) values
+    -> ('P01','Laptop'),
+    -> ('P02','Mouse'),
+    -> ('P03','Keyboard');
+Query OK, 3 rows affected (0.014 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+MariaDB [jualan]> select * from produk;
++-----------+-------------+
+| id_produk | nama_produk |
++-----------+-------------+
+| P01       | Laptop      |
+| P02       | Mouse       |
+| P03       | Keyboard    |
++-----------+-------------+
+3 rows in set (0.001 sec)
+MariaDB [jualan]> create table penjualan (
+    -> id_transaksi varchar(6) primary key,
+    -> id_produk varchar(3),
+    -> jumlah int);
+Query OK, 0 rows affected (0.029 sec)
+
+MariaDB [jualan]> insert into penjualan (id_transaksi,id_produk,jumlah) values
+    -> ('T101','P01',2),
+    -> ('T102','P02',5),
+    -> ('T103','P05',1);
+Query OK, 3 rows affected (0.024 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [jualan]> select * from penjualan;
++--------------+-----------+--------+
+| id_transaksi | id_produk | jumlah |
++--------------+-----------+--------+
+| T101         | P01       |      2 |
+| T102         | P02       |      5 |
+| T103         | P05       |      1 |
++--------------+-----------+--------+
+3 rows in set (0.001 sec)
+
+MariaDB [jualan]> select produk.nama_produk, penjualan.jumlah from penjualan inner join produk on penjualan.id_produk = produk.id_produk;
++-------------+--------+
+| nama_produk | jumlah |
++-------------+--------+
+| Laptop      |      2 |
+| Mouse       |      5 |
++-------------+--------+
+2 rows in set (0.028 sec)
+
+
+MariaDB [jualan]> select produk.nama_produk, penjualan.jumlah from produk left join penjualan on penjualan.id_produk = produk.id_produk;
++-------------+--------+
+| nama_produk | jumlah |
++-------------+--------+
+| Laptop      |      2 |
+| Mouse       |      5 |
+| Keyboard    |   NULL |
++-------------+--------+
+3 rows in set (0.006 sec)
+
+MariaDB [jualan]> select produk.nama_produk, penjualan.jumlah from produk left join penjualan on penjualan.id_produk = produk.id_produk
+    -> union
+    -> select produk.nama_produk, penjualan.jumlah from produk right join penjualan on penjualan.id_produk = produk.id_produk;
++-------------+--------+
+| nama_produk | jumlah |
++-------------+--------+
+| Laptop      |      2 |
+| Mouse       |      5 |
+| Keyboard    |   NULL |
+| NULL        |      1 |
++-------------+--------+
+4 rows in set (0.008 sec)
